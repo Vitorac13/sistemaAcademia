@@ -7,10 +7,8 @@ public class Main {
     public static void main(String[] args) {
         Academia academia = new Academia();
         dadosTeste(academia);
-
-        try (Scanner scanner = new Scanner(System.in)) {
-            executarMenu(academia, scanner);
-        }
+        Scanner scanner = new Scanner(System.in);
+        executarMenu(academia, scanner);
     }
 
     private static void executarMenu(Academia academia, Scanner scanner) {
@@ -20,17 +18,39 @@ public class Main {
             opcao = lerInteiro(scanner, "Escolha uma opção: ", 0, 9);
 
             switch (opcao) {
-                case 1 -> cadastrarAluno(academia, scanner);
-                case 2 -> cadastrarProfessor(academia, scanner);
-                case 3 -> cadastrarExercicio(academia, scanner);
-                case 4 -> listarPessoas(academia, true);
-                case 5 -> listarPessoas(academia, false);
-                case 6 -> listarExercicios(academia);
-                case 7 -> listarFichasTreino(academia);
-                case 8 -> criarFichaTreino(academia, scanner);
-                case 9 -> alterarStatusFicha(academia, scanner);
-                case 0 -> System.out.println("Programa encerrado.");
-                default -> System.out.println("Opção inválida.");
+                case 1:
+                    cadastrarAluno(academia, scanner);
+                    break;
+                case 2:
+                    cadastrarProfessor(academia, scanner);
+                    break;
+                case 3:
+                    cadastrarExercicio(academia, scanner);
+                    break;
+                case 4:
+                    listarPessoas(academia, true);
+                    break;
+                case 5:
+                    listarPessoas(academia, false);
+                    break;
+                case 6:
+                    listarExercicios(academia);
+                    break;
+                case 7:
+                    listarFichasTreino(academia);
+                    break;
+                case 8:
+                    criarFichaTreino(academia, scanner);
+                    break;
+                case 9:
+                    alterarStatusFicha(academia, scanner);
+                    break;
+                case 0:
+                    System.out.println("Programa encerrado.");
+                    break;
+                default:
+                    System.out.println("Opção inválida.");
+                    break;
             }
         } while (opcao != 0);
     }
@@ -187,18 +207,32 @@ public class Main {
             int series = lerInteiro(scanner, "Quantidade de séries: ", 1, Integer.MAX_VALUE);
             int repeticoes = lerInteiro(scanner, "Repetições por série: ", 1, Integer.MAX_VALUE);
 
-            try {
+            Exercicio exercicioSelecionado = academia.getExercicios()[indice];
+            if (fichaContemExercicio(ficha, exercicioSelecionado)) {
+                System.out.println("Esta ficha já contém esse exercício.");
+            } else if (ficha.getQuantidadeExercicios() >= ficha.getExercicios().length) {
+                System.out.println("Limite de exercícios da ficha atingido.");
+                break;
+            } else {
                 ficha.adicionarExercicio(
-                        new ExercicioTreino(academia.getExercicios()[indice], series, repeticoes));
+                        new ExercicioTreino(exercicioSelecionado, series, repeticoes));
                 System.out.println("Exercício adicionado à ficha.");
-            } catch (IllegalArgumentException e) {
-                System.out.println(e.getMessage());
             }
             continuar = lerSimNao(scanner, "Adicionar outro exercício? (s/n): ");
         } while (continuar.equals("s"));
 
         System.out.println("Ficha de treino criada com sucesso.");
         exibirFicha(ficha);
+    }
+
+    private static boolean fichaContemExercicio(FichaTreino ficha, Exercicio exercicio) {
+        for (int i = 0; i < ficha.getQuantidadeExercicios(); i++) {
+            if (ficha.getExercicios()[i].getExercicio().getNome()
+                    .equals(exercicio.getNome())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void alterarStatusFicha(Academia academia, Scanner scanner) {
@@ -288,15 +322,28 @@ public class Main {
     private static int lerInteiro(Scanner scanner, String mensagem, int minimo, int maximo) {
         while (true) {
             System.out.print(mensagem);
+            if (!scanner.hasNextLine()) {
+                System.out.println("\nFim da entrada; encerrando o menu.");
+                System.exit(0);
+                return 0;
+            }
             String entrada = scanner.nextLine().trim();
-            try {
-                int valor = Integer.parseInt(entrada);
-                if (valor >= minimo && valor <= maximo) {
-                    return valor;
-                }
-            } catch (NumberFormatException e) {
+            Scanner leitorEntrada = new Scanner(entrada);
+            boolean inteiroValido = leitorEntrada.hasNextInt();
+            int valor = inteiroValido ? leitorEntrada.nextInt() : 0;
+            boolean possuiConteudoAdicional = leitorEntrada.hasNext();
+            leitorEntrada.close();
+
+            if (!inteiroValido) {
                 System.out.println("Digite um número inteiro válido.");
                 continue;
+            }
+            if (possuiConteudoAdicional) {
+                System.out.println("Digite somente um número inteiro.");
+                continue;
+            }
+            if (valor >= minimo && valor <= maximo) {
+                return valor;
             }
             System.out.println("Escolha um valor entre " + minimo + " e " + maximo + ".");
         }
