@@ -96,7 +96,88 @@ As cardinalidades utilizadas são:
 
 #### Diagrama de classes
 
-O diagrama atualizado, incluindo as classes abstratas, heranças, interface e relacionamentos, está em [ALTERACOES_POO.md](./ALTERACOES_POO.md#diagrama-de-classes).
+```mermaid
+classDiagram
+    class Pessoa {
+        <<abstract>>
+        -String nome
+        -String cpf
+        +getNome() String
+        +getCpf() String
+        +getDescricao() String*
+    }
+    class Aluno {
+        -Professor professorResponsavel
+        -FichaTreino[] fichasTreino
+        +adicionarFichaTreino(FichaTreino) void
+        +ativarFichaTreino(FichaTreino) void
+    }
+    class Professor {
+        -Aluno[] alunos
+        +adicionarAluno(Aluno) void
+    }
+    class Executavel {
+        <<interface>>
+        +executar() String
+    }
+    class Exercicio {
+        <<abstract>>
+        -String nome
+        -String descricao
+        +getCategoria() String*
+        +executar() String*
+    }
+    class ExercicioMusculacao {
+        -String grupoMuscular
+        +getCategoria() String
+        +executar() String
+    }
+    class ExercicioAerobico {
+        -int duracaoMinutos
+        +getCategoria() String
+        +executar() String
+    }
+    class ExercicioTreino {
+        -Exercicio exercicio
+        -int series
+        -int repeticoes
+        +calcularTotalRepeticoes() int
+    }
+    class FichaTreino {
+        -String diaFicha
+        -Aluno aluno
+        -Professor professor
+        -ExercicioTreino[] exercicios
+        -boolean ativa
+        +adicionarExercicio(ExercicioTreino) void
+        +calcularTotalRepeticoes() int
+        +ativar() void
+        +desativar() void
+    }
+    class Academia {
+        -Aluno[] alunos
+        -Professor[] professores
+        -Exercicio[] exercicios
+        +adicionarAluno(Aluno) void
+        +adicionarProfessor(Professor) void
+        +adicionarExercicio(Exercicio) void
+        +criarFichaTreino(Aluno, String) FichaTreino
+    }
+
+    Pessoa <|-- Aluno
+    Pessoa <|-- Professor
+    Executavel <|.. Exercicio
+    Exercicio <|-- ExercicioMusculacao
+    Exercicio <|-- ExercicioAerobico
+    Academia o-- Aluno
+    Academia o-- Professor
+    Academia o-- Exercicio
+    Professor "1" --> "0..*" Aluno : orienta
+    Aluno "1" --> "0..*" FichaTreino : possui
+    Professor "1" --> "0..*" FichaTreino : elabora
+    FichaTreino "1" *-- "0..*" ExercicioTreino
+    ExercicioTreino "*" --> "1" Exercicio
+```
 
 ## 6. Regras de negócio
 
