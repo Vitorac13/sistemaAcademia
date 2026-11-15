@@ -61,9 +61,9 @@ O roteiro divide a apresentação entre cinco pessoas. Cada parte aborda uma alt
 **Apresentar:**
 
 - `Academia` guarda alunos, professores e exercícios e cria fichas para alunos cadastrados que já têm professor responsável.
-- `Main` prepara os dados de demonstração, relaciona aluno e professor, adiciona exercícios à ficha e ativa a ficha.
+- `Main` executa `dadosTeste()` para preparar alunos, professores, exercícios de musculação e aeróbicos e uma ficha ativa. Em seguida, mostra um menu interativo com `switch` para cadastrar e listar elementos, criar fichas e alterar seu status.
 - O programa exibe as descrições das pessoas, a execução dos exercícios, o professor, o total de repetições e o status da ficha.
-- Não há entrada do usuário: os dados de demonstração ficam no código, sem `Scanner` ou leitura interativa.
+- A leitura do menu é feita por `Scanner`, utilizado somente em `Main`; as demais classes continuam sem dependência de entrada interativa.
 
 **Demonstrar:** executar a aplicação e acompanhar as seções impressas. Para compilar e executar com Java 21 a partir da raiz do projeto:
 

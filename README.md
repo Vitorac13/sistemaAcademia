@@ -38,7 +38,7 @@ O sistema possui as seguintes funcionalidades principais:
 * Consulta das fichas de treino;
 * Utilização de dados de teste para facilitar a execução e validação do sistema.
 
-Os dados de execução e teste são definidos em código na classe `Main`; o programa não solicita entrada do usuário. A aplicação está organizada no pacote `academia` e utiliza a sintaxe padrão do Java 21.
+O método `dadosTeste()` da classe `Main` prepara exemplos de alunos, professores, exercícios e uma ficha. O menu interativo permite consultar esses dados, cadastrar novos elementos e gerenciar fichas. A aplicação está organizada no pacote `academia` e utiliza a sintaxe padrão do Java 21.
 
 ## 4. Descrição das classes
 
