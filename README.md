@@ -38,7 +38,7 @@ O sistema possui as seguintes funcionalidades principais:
 * Consulta das fichas de treino;
 * Utilização de dados de teste para facilitar a execução e validação do sistema.
 
-As operações são disponibilizadas por meio de um menu executado no terminal.
+Os dados de execução e teste são definidos em código na classe `Main`; o programa não solicita entrada do usuário. A aplicação está organizada no pacote `academia` e utiliza a sintaxe padrão do Java 21.
 
 ## 4. Descrição das classes
 
@@ -57,113 +57,25 @@ Entre seus principais métodos estão:
 * `adicionarAluno()`;
 * `adicionarProfessor()`;
 * `adicionarExercicio()`;
+* `criarFichaTreino(Aluno, String)`;
 * `getAlunos()`;
 * `getProfessores()`;
 * `getExercicios()`;
-* `cadastrarAluno()`;
-* `cadastrarProfessor()`;
-* `cadastrarExercicio()`;
-* `criarFichaTreino()`;
-* `ativarFichaTreino()`.
+* métodos para consultar as quantidades cadastradas.
 
-### 4.2 Aluno
+### 4.2 Pessoa, Aluno e Professor
 
-A classe `Aluno` representa um aluno cadastrado na academia.
+`Pessoa` é uma classe abstrata que concentra nome e CPF e define o método abstrato `getDescricao()`. `Aluno` e `Professor` herdam essa classe e implementam descrições próprias.
 
-Seus principais atributos são:
+Além dos dados herdados, `Aluno` mantém o professor responsável e suas fichas de treino. `Professor` mantém os alunos sob sua responsabilidade.
 
-* `nome`;
-* `cpf`;
-* `professorResponsavel`;
-* `fichasTreino`.
+### 4.3 Exercício e especializações
 
-A classe possui métodos para consultar seus dados, definir o professor responsável e adicionar fichas de treino.
+`Exercicio` é uma classe abstrata que implementa a interface `Executavel` e concentra nome e descrição. As especializações `ExercicioMusculacao` e `ExercicioAerobico` acrescentam características específicas (grupo muscular e duração) e implementam `executar()` de formas diferentes.
 
-Principais métodos:
+### 4.4 ExercicioTreino e FichaTreino
 
-* `getNome()`;
-* `getCpf()`;
-* `getProfessorResponsavel()`;
-* `setProfessorResponsavel()`;
-* `getFichasTreino()`;
-* `adicionarFichaTreino()`;
-* `ativarFichaTreino()`.
-
-### 4.3 Professor
-
-A classe `Professor` representa um professor da academia.
-
-Seus atributos são:
-
-* `nome`;
-* `cpf`;
-* `alunos`.
-
-A lista de alunos representa os alunos que estão sob responsabilidade do professor.
-
-Principais métodos:
-
-* `getNome()`;
-* `getCpf()`;
-* `getAlunos()`;
-* `adicionarAluno()`.
-
-### 4.4 Exercicio
-
-A classe `Exercicio` representa um exercício disponível na academia.
-
-Possui os atributos:
-
-* `nome`;
-* `descricao`.
-
-Seus principais métodos são:
-
-* `getNome()`;
-* `getDescricao()`.
-
-### 4.5 ExercicioTreino
-
-A classe `ExercicioTreino` representa um exercício inserido especificamente em uma ficha de treino.
-
-Ela possui:
-
-* `exercicio`;
-* `series`;
-* `repeticoes`.
-
-Essa classe permite relacionar um exercício cadastrado à quantidade de séries e repetições que deverão ser realizadas no treino.
-
-Principais métodos:
-
-* `getExercicio()`;
-* `getSeries()`;
-* `getRepeticoes()`.
-
-### 4.6 FichaTreino
-
-A classe `FichaTreino` representa uma ficha de treino de um aluno.
-
-Seus atributos são:
-
-* `diaFicha`;
-* `aluno`;
-* `professor`;
-* `exercicios`;
-* `ativa`.
-
-A ficha mantém uma lista de objetos `ExercicioTreino`, permitindo que cada exercício possua suas próprias séries e repetições.
-
-Principais métodos:
-
-* `getDia()`;
-* `getAluno()`;
-* `getProfessor()`;
-* `getExercicios()`;
-* `isAtiva()`;
-* `adicionarExercicio()`;
-* `ativar()`;
-* `desativar()`.
+`ExercicioTreino` representa um exercício inserido em uma ficha, com séries e repetições. `FichaTreino` organiza esses itens, seu aluno e professor responsáveis, seu dia e status. Também calcula recursivamente o total de repetições.
 
 ### 5. Relacionamentos entre as classes
 
@@ -182,9 +94,9 @@ As cardinalidades utilizadas são:
 * `FichaTreino` 1 → 0..* `ExercicioTreino` — composição;
 * `ExercicioTreino` 1 → 1 `Exercicio` — associação.
 
-#### Diagrama de Entidade-Relacionamento (DER) 
+#### Diagrama de classes
 
-![alt text](UML_SistemaGestaoAcademia.drawio.png)
+O diagrama atualizado, incluindo as classes abstratas, heranças, interface e relacionamentos, está em [ALTERACOES_POO.md](./ALTERACOES_POO.md#diagrama-de-classes).
 
 ## 6. Regras de negócio
 
@@ -204,17 +116,8 @@ Entre as principais regras estão:
 
 Essas regras permitem que os objetos mantenham informações relacionadas de forma coerente e evitam que os dados sejam acessados diretamente de maneira indiscriminada.
 
-## 7. Dificuldades encontradas durante o desenvolvimento
+## 7. Conceitos de POO aplicados
 
-Durante o desenvolvimento do projeto, uma das principais dificuldades foi organizar as responsabilidades entre as diferentes classes e definir quais informações deveriam pertencer a cada objeto.
+As hierarquias `Pessoa` → `Aluno`/`Professor` e `Exercicio` → `ExercicioMusculacao`/`ExercicioAerobico` aplicam herança e classes abstratas. A interface `Executavel` define o contrato de execução dos exercícios. As chamadas a `getDescricao()` e `executar()` usam despacho polimórfico. A soma de repetições percorre a ficha recursivamente, com condição de parada ao alcançar o último exercício.
 
-Também foi necessário estabelecer corretamente os relacionamentos entre `Aluno`, `Professor`, `FichaTreino`, `ExercicioTreino` e `Exercicio`, de forma que os objetos pudessem interagir sem concentrar todas as responsabilidades em uma única classe.
-
-Outra dificuldade foi trabalhar com listas de objetos e realizar operações de cadastro, consulta e associação entre eles.
-
-Durante os testes, foram utilizados recursos de depuração (`debug`) para acompanhar a execução do programa, identificar erros e verificar o comportamento dos objetos e de seus relacionamentos.
-
-Erros de compilação:
-Ao utilizar o package nos arquivos do projeto, o java acusou o erro "main.java:1: error: compact source file should not have package declaration", não sendo necessária a utilização desse comando na versão do JAVA25.
-
-A utilização da recursividade também exigiu atenção para que ela fosse aplicada de maneira adequada ao problema proposto, evitando uma implementação artificial apenas para atender ao requisito do projeto.
+Para a descrição das alterações e instruções de execução, consulte [ALTERACOES_POO.md](./ALTERACOES_POO.md).

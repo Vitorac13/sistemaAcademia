@@ -1,27 +1,18 @@
-public class Aluno {
+package academia;
 
-    private String nome;
-    private String cpf;
+public class Aluno extends Pessoa {
+
     private Professor professorResponsavel;
-    private FichaTreino[] fichasTreino;
+    private final FichaTreino[] fichasTreino = new FichaTreino[5];
     private int quantidadeFichas;
 
     public Aluno(String nome, String cpf) {
-
-        this.nome = nome;
-        this.cpf = cpf;
-        this.fichasTreino = new FichaTreino[5];             // O aluno pode ter até 5 fichas de treino
-        this.quantidadeFichas = 0;              // O vetor tem 5 espaços para ficha, mas precisa saber quantas fichas cada aluno tem para ativar e desativar
-        
-        IO.println("Aluno cadastrado com sucesso!");
+        super(nome, cpf);
     }
 
-    public String getNome() {
-        return nome;
-    }
-
-    public String getCpf() {
-        return cpf;
+    @Override
+    public String getDescricao() {
+        return "Aluno: " + getNome() + " | CPF: " + getCpf();
     }
 
     public Professor getProfessorResponsavel() {
@@ -41,44 +32,29 @@ public class Aluno {
     }
 
     public void adicionarFichaTreino(FichaTreino ficha) {
-
         if (ficha == null) {
-            return;
+            throw new IllegalArgumentException("A ficha não pode ser nula.");
         }
-
         if (quantidadeFichas >= fichasTreino.length) {
-            IO.println("Limite de fichas de treino atingido.");
-            return;
+            throw new IllegalStateException("Limite de fichas de treino atingido.");
         }
-
-        fichasTreino[quantidadeFichas] = ficha;
-        quantidadeFichas++;
+        fichasTreino[quantidadeFichas++] = ficha;
     }
 
     public void ativarFichaTreino(FichaTreino ficha) {
-
-        if (ficha == null) {
-            return;
-        }
-
         boolean encontrada = false;
-
         for (int i = 0; i < quantidadeFichas; i++) {
-
             if (fichasTreino[i] == ficha) {
                 encontrada = true;
+                break;
             }
         }
-
         if (!encontrada) {
-            IO.println("A ficha não pertence ao aluno.");
-            return;
+            throw new IllegalArgumentException("A ficha não pertence ao aluno.");
         }
-
-        for (int i = 0; i < quantidadeFichas; i++) {        // Desativa todas as fichas de treino, para ativar a ficha selecionada
+        for (int i = 0; i < quantidadeFichas; i++) {
             fichasTreino[i].desativar();
         }
-
         ficha.ativar();
     }
 }
