@@ -22,19 +22,20 @@ public class Professor extends Pessoa {
         return quantidadeAlunos;
     }
 
-    public void adicionarAluno(Aluno aluno) {
+    public boolean adicionarAluno(Aluno aluno) {
         if (aluno == null) {
-            throw new IllegalArgumentException("O aluno não pode ser nulo.");
+            return false;
         }
         for (int i = 0; i < quantidadeAlunos; i++) {
             if (alunos[i] == aluno) {
-                return;
+                return true;
             }
         }
         if (quantidadeAlunos >= alunos.length) {
-            throw new IllegalStateException("Limite de alunos deste professor atingido.");
+            return false;
         }
         alunos[quantidadeAlunos++] = aluno;
         aluno.setProfessorResponsavel(this);
+        return true;
     }
 }

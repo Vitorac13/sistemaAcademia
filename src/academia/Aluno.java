@@ -31,18 +31,22 @@ public class Aluno extends Pessoa {
         return quantidadeFichas;
     }
 
-    public void adicionarFichaTreino(FichaTreino ficha) {
+    public boolean adicionarFichaTreino(FichaTreino ficha) {
         if (ficha == null) {
-            throw new IllegalArgumentException("A ficha não pode ser nula.");
+            return false;
         }
         if (quantidadeFichas >= fichasTreino.length) {
-            throw new IllegalStateException("Limite de fichas de treino atingido.");
+            return false;
         }
         fichasTreino[quantidadeFichas++] = ficha;
+        return true;
     }
 
-    public void ativarFichaTreino(FichaTreino ficha) {
+    public boolean ativarFichaTreino(FichaTreino ficha) {
         boolean encontrada = false;
+        if (ficha == null || ficha.getQuantidadeExercicios() == 0) {
+            return false;
+        }
         for (int i = 0; i < quantidadeFichas; i++) {
             if (fichasTreino[i] == ficha) {
                 encontrada = true;
@@ -50,11 +54,11 @@ public class Aluno extends Pessoa {
             }
         }
         if (!encontrada) {
-            throw new IllegalArgumentException("A ficha não pertence ao aluno.");
+            return false;
         }
         for (int i = 0; i < quantidadeFichas; i++) {
             fichasTreino[i].desativar();
         }
-        ficha.ativar();
+        return ficha.ativar();
     }
 }

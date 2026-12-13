@@ -10,9 +10,6 @@ public class FichaTreino {
     private boolean ativa;
 
     public FichaTreino(Aluno aluno, Professor professor, String diaFicha) {
-        if (aluno == null || professor == null || diaFicha == null || diaFicha.isBlank()) {
-            throw new IllegalArgumentException("Aluno, professor e dia da ficha são obrigatórios.");
-        }
         this.diaFicha = diaFicha;
         this.aluno = aluno;
         this.professor = professor;
@@ -38,46 +35,88 @@ public class FichaTreino {
         return quantidadeExercicios;
     }
 
+    public boolean contemExercicio(Exercicio exercicio) {
+        if (exercicio == null) {
+            return false;
+        }
+        for (int i = 0; i < quantidadeExercicios; i++) {
+            if (exercicios[i].getExercicio().getNome().equals(exercicio.getNome())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean isAtiva() {
         return ativa;
     }
 
-    public void adicionarExercicio(ExercicioTreino exercicioTreino) {
+    public boolean adicionarExercicio(ExercicioTreino exercicioTreino) {
         if (exercicioTreino == null) {
-            throw new IllegalArgumentException("O exercício de treino não pode ser nulo.");
+            return false;
         }
         if (quantidadeExercicios >= exercicios.length) {
-            throw new IllegalStateException("Limite de exercícios da ficha atingido.");
+            return false;
         }
-        for (int i = 0; i < quantidadeExercicios; i++) {
-            if (exercicios[i].getExercicio().getNome()
-                    .equals(exercicioTreino.getExercicio().getNome())) {
-                throw new IllegalArgumentException("A ficha já contém esse exercício.");
-            }
+        if (exercicioTreino.getExercicio() == null
+                || exercicioTreino.getSeries() == null
+                || exercicioTreino.getRepeticoes() == null
+                || exercicioTreino.getSeries() <= 0
+                || exercicioTreino.getRepeticoes() <= 0) {
+            return false;
+        }
+        Double cargaKg = exercicioTreino.getCargaKg();
+        if (cargaKg != null && (!Double.isFinite(cargaKg) || cargaKg <= 0)) {
+            return false;
+        }
+        if (contemExercicio(exercicioTreino.getExercicio())) {
+            return false;
         }
         exercicios[quantidadeExercicios++] = exercicioTreino;
+        return true;
     }
 
-    public int calcularTotalRepeticoes() {
-        return calcularTotalRepeticoes(0);
+    public long calcularTotalSeries() {
+        return new ResumoTreino().totalSeries;
     }
 
-    private int calcularTotalRepeticoes(int indice) {
-        if (indice >= quantidadeExercicios) {
-            return 0;
-        }
-        return exercicios[indice].calcularTotalRepeticoes()
-                + calcularTotalRepeticoes(indice + 1);
+    public Long calcularTotalRepeticoes() {
+        return new ResumoTreino().totalRepeticoes;
     }
 
-    public void ativar() {
+    public boolean ativar() {
         if (quantidadeExercicios == 0) {
-            throw new IllegalStateException("A ficha de treino deve possuir pelo menos um exercício.");
+            return false;
         }
         ativa = true;
+        return true;
     }
 
     public void desativar() {
         ativa = false;
+    }
+
+    private final class ResumoTreino {
+
+        private final long totalSeries;
+        private final Long totalRepeticoes;
+
+        private ResumoTreino() {
+            long seriesCalculadas = 0;
+            Long repeticoesCalculadas = 0L;
+            for (int i = 0; i < quantidadeExercicios; i++) {
+                ExercicioTreino exercicioTreino = exercicios[i];
+                seriesCalculadas += exercicioTreino.getSeries();
+                Long totalExercicio = exercicioTreino.calcularTotalRepeticoes();
+                if (totalExercicio == null
+                        || repeticoesCalculadas > Long.MAX_VALUE - totalExercicio) {
+                    repeticoesCalculadas = null;
+                    break;
+                }
+                repeticoesCalculadas += totalExercicio;
+            }
+            totalSeries = seriesCalculadas;
+            totalRepeticoes = repeticoesCalculadas;
+        }
     }
 }

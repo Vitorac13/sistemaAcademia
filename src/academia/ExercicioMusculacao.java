@@ -6,9 +6,6 @@ public class ExercicioMusculacao extends Exercicio {
 
     public ExercicioMusculacao(String nome, String descricao, String grupoMuscular) {
         super(nome, descricao);
-        if (grupoMuscular == null || grupoMuscular.isBlank()) {
-            throw new IllegalArgumentException("O grupo muscular é obrigatório.");
-        }
         this.grupoMuscular = grupoMuscular;
     }
 

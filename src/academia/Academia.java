@@ -9,50 +9,55 @@ public class Academia {
     private int quantidadeProfessores;
     private int quantidadeExercicios;
 
-    public void adicionarAluno(Aluno aluno) {
+    public boolean adicionarAluno(Aluno aluno) {
         if (aluno == null) {
-            throw new IllegalArgumentException("O aluno não pode ser nulo.");
+            return false;
         }
         if (quantidadeAlunos >= alunos.length) {
-            throw new IllegalStateException("Limite de alunos atingido.");
+            return false;
         }
         alunos[quantidadeAlunos++] = aluno;
+        return true;
     }
 
-    public void adicionarProfessor(Professor professor) {
+    public boolean adicionarProfessor(Professor professor) {
         if (professor == null) {
-            throw new IllegalArgumentException("O professor não pode ser nulo.");
+            return false;
         }
         if (quantidadeProfessores >= professores.length) {
-            throw new IllegalStateException("Limite de professores atingido.");
+            return false;
         }
         professores[quantidadeProfessores++] = professor;
+        return true;
     }
 
-    public void adicionarExercicio(Exercicio exercicio) {
+    public boolean adicionarExercicio(Exercicio exercicio) {
         if (exercicio == null) {
-            throw new IllegalArgumentException("O exercício não pode ser nulo.");
+            return false;
         }
         if (quantidadeExercicios >= exercicios.length) {
-            throw new IllegalStateException("Limite de exercícios atingido.");
+            return false;
         }
         exercicios[quantidadeExercicios++] = exercicio;
+        return true;
     }
 
     public FichaTreino criarFichaTreino(Aluno aluno, String diaFicha) {
         if (aluno == null || diaFicha == null || diaFicha.isBlank()) {
-            throw new IllegalArgumentException("Aluno e dia da ficha são obrigatórios.");
+            return null;
         }
         if (!contemAluno(aluno)) {
-            throw new IllegalArgumentException("O aluno não está cadastrado na academia.");
+            return null;
         }
         Professor professor = aluno.getProfessorResponsavel();
         if (professor == null) {
-            throw new IllegalStateException("O aluno precisa ter um professor responsável.");
+            return null;
         }
 
         FichaTreino ficha = new FichaTreino(aluno, professor, diaFicha);
-        aluno.adicionarFichaTreino(ficha);
+        if (!aluno.adicionarFichaTreino(ficha)) {
+            return null;
+        }
         return ficha;
     }
 

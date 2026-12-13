@@ -6,9 +6,6 @@ public class ExercicioAerobico extends Exercicio {
 
     public ExercicioAerobico(String nome, String descricao, int duracaoMinutos) {
         super(nome, descricao);
-        if (duracaoMinutos <= 0) {
-            throw new IllegalArgumentException("A duração deve ser maior que zero.");
-        }
         this.duracaoMinutos = duracaoMinutos;
     }
 

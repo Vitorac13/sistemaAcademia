@@ -3,34 +3,42 @@ package academia;
 public class ExercicioTreino {
 
     private final Exercicio exercicio;
-    private final int series;
-    private final int repeticoes;
+    private final Integer series;
+    private final Integer repeticoes;
+    private final Double cargaKg;
 
-    public ExercicioTreino(Exercicio exercicio, int series, int repeticoes) {
-        if (exercicio == null) {
-            throw new IllegalArgumentException("O exercício não pode ser nulo.");
-        }
-        if (series <= 0 || repeticoes <= 0) {
-            throw new IllegalArgumentException("Séries e repetições devem ser maiores que zero.");
-        }
+    public ExercicioTreino(Exercicio exercicio, Integer series, Integer repeticoes) {
+        this(exercicio, series, repeticoes, null);
+    }
+
+    public ExercicioTreino(
+            Exercicio exercicio, Integer series, Integer repeticoes, Double cargaKg) {
         this.exercicio = exercicio;
         this.series = series;
         this.repeticoes = repeticoes;
+        this.cargaKg = cargaKg;
     }
 
     public Exercicio getExercicio() {
         return exercicio;
     }
 
-    public int getSeries() {
+    public Integer getSeries() {
         return series;
     }
 
-    public int getRepeticoes() {
+    public Integer getRepeticoes() {
         return repeticoes;
     }
 
-    public int calcularTotalRepeticoes() {
-        return series * repeticoes;
+    public Double getCargaKg() {
+        return cargaKg;
+    }
+
+    public Long calcularTotalRepeticoes() {
+        if (series == null || repeticoes == null || series <= 0 || repeticoes <= 0) {
+            return null;
+        }
+        return (long) series * repeticoes;
     }
 }
